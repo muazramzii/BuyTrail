@@ -14,6 +14,12 @@ You need:
 - Node.js 22.13 or later
 - SQL Server LocalDB on Windows, or any SQL Server 2019 or later
 
+If the SDK is installed only for your user, put it first on the path in each new terminal:
+
+```powershell
+$env:DOTNET_ROOT = "$HOME\.dotnet"; $env:Path = "$HOME\.dotnet;$env:Path"
+```
+
 Start the API. The first start creates the database, applies the migrations and adds demo data, which takes about a minute.
 
 ```powershell
