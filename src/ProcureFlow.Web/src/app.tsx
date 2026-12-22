@@ -16,6 +16,22 @@ const RequisitionDetail = lazy(() => import('@/features/requisitions/detail'))
 const Approvals = lazy(() => import('@/features/approvals/inbox'))
 const Budgets = lazy(() => import('@/features/budgets/list'))
 const BudgetLedger = lazy(() => import('@/features/budgets/ledger'))
+const Suppliers = lazy(() => import('@/features/suppliers/list'))
+const SupplierDetail = lazy(() => import('@/features/suppliers/detail'))
+const RfqList = lazy(() => import('@/features/sourcing/list'))
+const NewRfq = lazy(() => import('@/features/sourcing/new'))
+const RfqDetail = lazy(() => import('@/features/sourcing/detail'))
+const Invitations = lazy(() => import('@/features/portal/invitations'))
+const Invitation = lazy(() => import('@/features/portal/invitation'))
+const Orders = lazy(() => import('@/features/orders/list'))
+const OrderDetail = lazy(() => import('@/features/orders/detail'))
+const Receipts = lazy(() => import('@/features/receiving/list'))
+const ReceiptForm = lazy(() => import('@/features/receiving/form'))
+const ReceiptDetail = lazy(() => import('@/features/receiving/detail'))
+const Invoices = lazy(() => import('@/features/invoices/list'))
+const InvoiceForm = lazy(() => import('@/features/invoices/form'))
+const InvoiceDetail = lazy(() => import('@/features/invoices/detail'))
+const Payments = lazy(() => import('@/features/invoices/payments'))
 
 /** A broken page must not take the navigation down with it. */
 class PageBoundary extends Component<{ path: string; children: ReactNode }, { error: unknown }> {
@@ -53,7 +69,25 @@ export function App() {
         <Route path="budgets" element={allow('budgets.view', <Budgets />)} />
         <Route path="budgets/:id" element={allow('budgets.view', <BudgetLedger />)} />
 
+        <Route path="suppliers" element={allow('suppliers.view', <Suppliers />)} />
+        <Route path="suppliers/:id" element={allow('suppliers.view', <SupplierDetail />)} />
+        <Route path="rfqs" element={allow('rfqs.view', <RfqList />)} />
+        <Route path="rfqs/new" element={allow('rfqs.manage', <NewRfq />)} />
+        <Route path="rfqs/:id" element={allow('rfqs.view', <RfqDetail />)} />
+        <Route path="portal/invitations" element={allow('quotations.submit', <Invitations />)} />
+        <Route path="portal/invitations/:id" element={allow('quotations.submit', <Invitation />)} />
+        <Route path="purchase-orders" element={allow('orders.view', <Orders />)} />
+        <Route path="purchase-orders/:id" element={allow('orders.view', <OrderDetail />)} />
 
+        <Route path="receiving" element={allow('receipts.view', <Receipts />)} />
+        <Route path="receiving/new" element={allow('receipts.manage', <ReceiptForm />)} />
+        <Route path="receiving/:id" element={allow('receipts.view', <ReceiptDetail />)} />
+        <Route path="receiving/:id/edit" element={allow('receipts.manage', <ReceiptForm />)} />
+        <Route path="invoices" element={allow('invoices.view', <Invoices />)} />
+        <Route path="invoices/new" element={allow('invoices.submit', <InvoiceForm />)} />
+        <Route path="invoices/:id" element={allow('invoices.view', <InvoiceDetail />)} />
+        <Route path="invoices/:id/edit" element={allow('invoices.submit', <InvoiceForm />)} />
+        <Route path="payments" element={allow('payments.view', <Payments />)} />
 
         <Route path="*" element={<NotFound />} />
       </Route>

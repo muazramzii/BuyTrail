@@ -1,4 +1,4 @@
-namespace ProcureFlow.Application.Common;
+namespace ProcureFlow.Domain.Common;
 
 /// <summary>Business dates follow Kuala Lumpur time. Timestamps are stored in UTC.</summary>
 public static class BusinessClock

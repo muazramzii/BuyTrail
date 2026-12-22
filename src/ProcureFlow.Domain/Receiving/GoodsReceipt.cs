@@ -95,7 +95,7 @@ public sealed class GoodsReceipt : Aggregate
         var check = new Validator()
             .Text(deliveryNoteNo, "deliveryNoteNo", "Delivery note number", 100, required: false)
             .Text(notes, "notes", "Notes", 2000, required: false)
-            .Check(receivedDate <= DateOnly.FromDateTime(now.UtcDateTime.AddDays(1)), "receivedDate", "The received date cannot be in the future.")
+            .Check(receivedDate <= now.ToBusinessDate(), "receivedDate", "The received date cannot be in the future.")
             .Check(lines.Any(l => l.AcceptedQuantity > 0 || l.RejectedQuantity > 0), "lines", "Record a quantity on at least one line.")
             .Check(lines.Select(l => l.LineNo).Distinct().Count() == lines.Count, "lines", "Each order line can appear only once.");
         foreach (var line in lines)

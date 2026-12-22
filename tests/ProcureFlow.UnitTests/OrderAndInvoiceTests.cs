@@ -35,6 +35,17 @@ public sealed class OrderAndInvoiceTests
     }
 
     [Fact]
+    public void Dates_in_the_future_are_judged_by_the_malaysian_calendar()
+    {
+        var order = Documents.Order();
+        order.RefreshReceiptStatus(Documents.Progress(10), Documents.Now);
+        var lateEvening = new DateTimeOffset(2026, 6, 1, 15, 59, 0, TimeSpan.Zero);
+        Invoice DatedTomorrow(DateTimeOffset now) => new("INV-1", order, "A-1", Documents.Today.AddDays(1), 0, 0, [new InvoiceLineInput(1, 1, 100, 0)], Guid.NewGuid(), now);
+        Assert.Throws<AppException>(() => DatedTomorrow(lateEvening));
+        Assert.Equal(Documents.Today.AddDays(1), DatedTomorrow(lateEvening.AddMinutes(1)).InvoiceDate);
+    }
+
+    [Fact]
     public void Already_billed_quantities_are_taken_off_what_may_be_billed()
     {
         var order = Documents.Order();

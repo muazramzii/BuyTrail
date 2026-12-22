@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProcureFlow.Application.Common;
+using ProcureFlow.Domain.Common;
 
 namespace ProcureFlow.Application.Platform;
 

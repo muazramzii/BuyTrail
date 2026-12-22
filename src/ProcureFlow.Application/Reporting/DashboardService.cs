@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProcureFlow.Application.Approvals;
+using ProcureFlow.Domain.Common;
 using ProcureFlow.Application.Common;
 using ProcureFlow.Domain.Approvals;
 using ProcureFlow.Domain.Invoicing;

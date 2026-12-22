@@ -1,4 +1,5 @@
 using ProcureFlow.Application.Common;
+using ProcureFlow.Domain.Common;
 using ProcureFlow.Application.Purchasing;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;

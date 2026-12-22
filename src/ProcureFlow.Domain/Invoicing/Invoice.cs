@@ -166,7 +166,7 @@ public sealed class Invoice : Aggregate
             throw Fail.Forbidden("The person who approved this payment cannot also record it.", "payment.separation_of_duties");
         new Validator()
             .Check(amount > 0 && amount == Money.Round(amount), "amount", "Enter an amount above zero with at most two decimals.")
-            .Check(paidOn <= DateOnly.FromDateTime(now.UtcDateTime.AddDays(1)), "paidOn", "The payment date cannot be in the future.")
+            .Check(paidOn <= now.ToBusinessDate(), "paidOn", "The payment date cannot be in the future.")
             .Text(externalReference, "externalReference", "Payment reference", 100)
             .Text(method, "method", "Method", 50)
             .Text(notes, "notes", "Notes", 1000, required: false)
@@ -195,7 +195,7 @@ public sealed class Invoice : Aggregate
         var check = new Validator()
             .Text(supplierInvoiceNo, "supplierInvoiceNo", "Invoice number", 60)
             .Check(Normalize(supplierInvoiceNo ?? "").Length > 0, "supplierInvoiceNo", "Invoice number needs letters or digits.")
-            .Check(invoiceDate <= DateOnly.FromDateTime(now.UtcDateTime.AddDays(1)), "invoiceDate", "The invoice date cannot be in the future.")
+            .Check(invoiceDate <= now.ToBusinessDate(), "invoiceDate", "The invoice date cannot be in the future.")
             .Check(shippingAmount >= 0, "shippingAmount", "Shipping must be zero or more.")
             .Check(roundingAdjustment is > -1 and <= 0, "roundingAdjustment", "Rounding can only reduce the total, by less than RM 1.")
             .Check(lines.Any(l => l.Quantity > 0), "lines", "Bill at least one line.")
@@ -294,7 +294,7 @@ public static class ThreeWayMatch
             var done = progress.FirstOrDefault(p => p.LineNo == line.LineNo) ?? new LineProgress(line.LineNo, 0, 0, 0);
             var billable = done.Accepted - done.Invoiced;
             Add(line.LineNo, MatchCheck.Quantity, billable, line.Quantity, line.Quantity <= billable, false,
-                $"Line {line.LineNo} bills {line.Quantity:0.####} but only {billable:0.####} accepted and unbilled.");
+                $"Line {line.LineNo} bills {line.Quantity:0.####}, but only {billable:0.####} is accepted and not billed yet.");
             Add(line.LineNo, MatchCheck.UnitPrice, ordered.UnitPrice, line.UnitPrice, line.UnitPrice == ordered.UnitPrice, true,
                 $"Line {line.LineNo} is priced at {Money.Format(line.UnitPrice)}, the order says {Money.Format(ordered.UnitPrice)}.");
             Add(line.LineNo, MatchCheck.TaxRate, ordered.TaxRate, line.TaxRate, line.TaxRate == ordered.TaxRate, true,

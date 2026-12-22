@@ -1,5 +1,6 @@
 using System.Text;
 using ProcureFlow.Application.Common;
+using ProcureFlow.Domain.Common;
 using ProcureFlow.Application.Reporting;
 using ProcureFlow.Domain.Security;
 
