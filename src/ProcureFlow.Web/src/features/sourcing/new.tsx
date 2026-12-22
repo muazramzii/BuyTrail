@@ -28,7 +28,7 @@ export default function NewRfq() {
                 { header: 'Department', cell: (r) => <>{r.departmentName}<span className="block text-[0.8125rem] text-muted">{r.categoryName}</span></> },
                 { header: 'Needed by', cell: (r) => <span className="num">{formatDate(r.requiredDate)}</span> },
                 { header: 'Reserved', align: 'right', cell: (r) => formatMoney(r.total) },
-                { header: 'Action', cell: (r) => <Button busy={starting(r)} disabled={create.isPending} aria-label={`Start RFQ for ${r.reference}`} onClick={() => create.mutate({ path: '/rfqs', body: { requisitionId: r.id } })}>Start RFQ</Button> },
+                { header: 'Action', action: true, cell: (r) => <Button busy={starting(r)} disabled={create.isPending} aria-label={`Start RFQ for ${r.reference}`} onClick={() => create.mutate({ path: '/rfqs', body: { requisitionId: r.id } })}>Start RFQ</Button> },
               ]} />
               <Pagination {...data} onPage={(p) => list.set({ page: String(p) })} />
             </>

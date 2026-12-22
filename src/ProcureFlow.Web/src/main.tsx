@@ -20,7 +20,8 @@ const client = new QueryClient({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={client}>
-      <BrowserRouter>
+      {/* Filters live in the address. With transitions, their inputs would snap back until the next render. */}
+      <BrowserRouter useTransitions={false}>
         <ToastProvider>
           <AuthProvider>
             <App />

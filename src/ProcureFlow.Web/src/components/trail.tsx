@@ -1,9 +1,10 @@
 import clsx from 'clsx'
-import { Fragment, useEffect, useRef, type ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useGet } from '@/api/hooks'
 import type { OrderDto } from '@/api/types'
 import { useAuth } from '@/auth/auth'
+import { useCurrentInView, useScrollable } from '@/lib/use-scrollable'
 import { statusLabel } from './status'
 
 export interface TrailStep {
@@ -19,11 +20,8 @@ const routes = {
 /** The chain of documents behind one purchase, from request to invoice. */
 export function Trail({ steps, current }: { steps: TrailStep[]; current: string }) {
   const { can } = useAuth()
-  const strip = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const here = strip.current?.querySelector<HTMLElement>('[data-current]')
-    if (here) strip.current!.scrollLeft = here.offsetLeft - strip.current!.offsetLeft - 48
-  }, [current])
+  const [strip, scrolls] = useScrollable<HTMLElement>()
+  useCurrentInView(current, strip)
   const document = (step: TrailStep, d: TrailStep['documents'][number]): ReactNode => {
     const [path, permission] = routes[step.stage]
     const status = d.status ? <span className="text-[0.8125rem] text-muted"> {statusLabel(d.status)}</span> : null
@@ -31,7 +29,7 @@ export function Trail({ steps, current }: { steps: TrailStep[]; current: string 
     return <span className="num">{can(permission) ? <Link className="link" to={`${path}/${d.id}`}>{d.reference}</Link> : d.reference}{status}</span>
   }
   return (
-    <nav ref={strip} aria-label="Related documents" className="panel no-print mb-4 overflow-x-auto">
+    <nav ref={strip} tabIndex={scrolls ? 0 : undefined} aria-label="Related documents" className="panel no-print mb-4 overflow-x-auto">
       <ol className="flex min-w-max items-stretch">
         {steps.map((step, i) => (
           <Fragment key={step.stage}>

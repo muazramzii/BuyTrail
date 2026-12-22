@@ -1,11 +1,12 @@
-import { Component, lazy, type ReactNode } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Component, lazy, type ComponentType, type ReactNode } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Allow, RequireSignIn } from '@/auth/auth'
 import { ButtonLink } from '@/components/button'
 import { Empty, Failure } from '@/components/states'
 import { LoginPage } from '@/features/account/login'
 import { Shell } from '@/layout/shell'
 
+const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) => lazy(async () => ({ default: (await load())[name] }))
 
 const Dashboard = lazy(() => import('@/features/dashboard/dashboard'))
 const ChangePassword = lazy(() => import('@/features/account/change-password'))
@@ -32,6 +33,19 @@ const Invoices = lazy(() => import('@/features/invoices/list'))
 const InvoiceForm = lazy(() => import('@/features/invoices/form'))
 const InvoiceDetail = lazy(() => import('@/features/invoices/detail'))
 const Payments = lazy(() => import('@/features/invoices/payments'))
+const Reports = lazy(() => import('@/features/reports/reports'))
+const Audit = lazy(() => import('@/features/audit/audit'))
+const admin = () => import('@/features/admin/admin')
+const AdminLayout = page(admin, 'AdminLayout')
+const Users = page(() => import('@/features/admin/users'), 'UsersPage')
+const master = () => import('@/features/admin/master-data')
+const Departments = page(master, 'DepartmentsPage')
+const CostCentres = page(master, 'CostCentresPage')
+const Categories = page(master, 'CategoriesPage')
+const Units = page(master, 'UnitsPage')
+const FiscalYears = page(master, 'FiscalYearsPage')
+const Thresholds = page(master, 'ThresholdsPage')
+const AdminBudgets = page(master, 'BudgetsPage')
 
 /** A broken page must not take the navigation down with it. */
 class PageBoundary extends Component<{ path: string; children: ReactNode }, { error: unknown }> {
@@ -89,6 +103,19 @@ export function App() {
         <Route path="invoices/:id/edit" element={allow('invoices.submit', <InvoiceForm />)} />
         <Route path="payments" element={allow('payments.view', <Payments />)} />
 
+        <Route path="reports" element={allow('reports.view', <Reports />)} />
+        <Route path="audit" element={allow('audit.view', <Audit />)} />
+        <Route path="admin" element={allow('admin.manage', <AdminLayout />)}>
+          <Route index element={<Navigate to="users" replace />} />
+          <Route path="users" element={<Users />} />
+          <Route path="departments" element={<Departments />} />
+          <Route path="cost-centres" element={<CostCentres />} />
+          <Route path="categories" element={<Categories />} />
+          <Route path="units" element={<Units />} />
+          <Route path="budgets" element={<AdminBudgets />} />
+          <Route path="fiscal-years" element={<FiscalYears />} />
+          <Route path="approval-thresholds" element={<Thresholds />} />
+        </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

@@ -71,9 +71,17 @@ export function ApprovalRounds({ approvals }: { approvals: ApprovalDto[] }) {
   )
 }
 
-const actionLabel = (action: string) => {
+const sessions: Record<string, string> = {
+  'auth.login': 'Signed in', 'auth.login_failed': 'Sign-in failed', 'auth.logout': 'Signed out', 'auth.password_changed': 'Password changed', 'auth.token_reuse': 'Session ended, token used twice',
+}
+
+const subjects: Record<string, string> = { requisition: 'Request', rfq: 'RFQ', approval: 'Approval step', demo: 'Demo data' }
+
+/** "order.short_closed" reads as "Order short closed". */
+export const actionLabel = (action: string) => {
+  if (sessions[action]) return sessions[action]
   const [subject = '', verb = ''] = action.split('.')
-  return humanize(`${subject} ${verb.replaceAll('_', ' ')}`)
+  return `${subjects[subject] ?? humanize(subject.replaceAll('_', ' '))} ${verb.replaceAll('_', ' ')}`
 }
 
 export function History({ path }: { path: string }) {

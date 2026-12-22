@@ -73,13 +73,13 @@ function ComparisonTable({ rfq, data }: { rfq: RfqDto; data: RfqComparison }) {
             {row('Payment terms', (q) => days(q.paymentTermDays))}
             {row('Valid until', (q) => <>{formatDate(q.validUntil)}{q.isExpired && <span className="block font-medium text-bad">Expired, cannot be awarded</span>}</>)}
             {quotes.some((q) => q.terms) && row('Notes', (q) => <span className="block max-w-72 whitespace-pre-line [overflow-wrap:anywhere]">{q.terms ?? 'None'}</span>)}
-            {row('Files', (q) => <Button variant="quiet" className="-ml-3.5" aria-label={`Files from ${q.supplierName}`} onClick={() => setFiles(q)}>View files</Button>)}
+            {row('Files', (q) => <Button variant="row" aria-label={`View files from ${q.supplierName}`} onClick={() => setFiles(q)}>View files</Button>)}
             {scored && <>
               {group('Scores')}
               {criteria.map(([key, label]) => <Fragment key={key}>{row(`${label} (${data.weights[key]}%)`, (q) => (q.score ? q.score[key].toFixed(2) : 'Not scored'))}</Fragment>)}
               {row('Weighted score', (q) => q.score ? <span className="flex flex-wrap items-center gap-2">{q.score.weighted.toFixed(2)}{q.score.rank === 1 ? <Badge tone="ok">Best score</Badge> : <span className="font-normal text-muted">Rank {q.score.rank}</span>}</span> : 'Not scored', true)}
             </>}
-            {evaluating && rfq.status === 'Evaluated' && row('Award', (q) => <Button variant={q.score?.rank === 1 ? 'primary' : 'secondary'} disabled={q.isExpired} aria-label={`Propose ${q.supplierName}`} onClick={() => setChoice(q)}>Propose award</Button>)}
+            {evaluating && rfq.status === 'Evaluated' && row('Award', (q) => <Button variant={q.score?.rank === 1 ? 'primary' : 'secondary'} disabled={q.isExpired} aria-label={`Propose award to ${q.supplierName}`} onClick={() => setChoice(q)}>Propose award</Button>)}
           </tbody>
         </table>
       </div>

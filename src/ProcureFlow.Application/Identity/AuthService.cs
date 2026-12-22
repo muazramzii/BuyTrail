@@ -44,21 +44,32 @@ public sealed class AuthService(
     public async Task<AuthTokens> LoginAsync(LoginRequest request, string userAgent, CancellationToken ct)
     {
         new Validator().Text(request.Email, "email", "Email", 256).Text(request.Password, "password", "Password", 200).ThrowIfInvalid();
-        var user = await users.FindByEmailAsync(request.Email!.Trim());
-        if (user is null)
+        var email = users.NormalizeEmail(request.Email!.Trim());
+        var id = await db.Users.Where(u => u.NormalizedEmail == email).Select(u => (Guid?)u.Id).FirstOrDefaultAsync(ct);
+        if (id is null)
         {
             // Same work as a real check, so response time does not reveal which emails exist.
             users.PasswordHasher.VerifyHashedPassword(Nobody, NobodyHash, request.Password!);
             throw BadCredentials();
         }
+        // A thrown error would roll back the failed attempt, so refusals are returned.
+        var (tokens, refusal) = await commands.RunAsync<(AuthTokens?, AppException?)>(() => CheckAsync(id.Value, request.Password!, userAgent, ct), ct);
+        return tokens ?? throw refusal!;
+    }
+
+    private async Task<(AuthTokens?, AppException?)> CheckAsync(Guid id, string password, string userAgent, CancellationToken ct)
+    {
+        // One attempt per account at a time, so parallel guesses cannot slip past the lockout.
+        await db.LockAsync<AppUser>(id, ct);
+        var user = await db.Users.FirstAsync(u => u.Id == id, ct);
         if (await users.IsLockedOutAsync(user))
-            throw new AppException(ErrorKind.Unauthorized, "auth.locked", "Too many failed attempts. Try again in 15 minutes.");
-        if (!await users.CheckPasswordAsync(user, request.Password!) || !user.IsActive)
+            return (null, new AppException(ErrorKind.Unauthorized, "auth.locked", "Too many failed attempts. Try again in 15 minutes."));
+        if (!await users.CheckPasswordAsync(user, password) || !user.IsActive)
         {
             await users.AccessFailedAsync(user);
             audit.Event("auth.login_failed", "User", user.Id, user.Email!, actorId: user.Id, actorName: user.DisplayName);
             await db.SaveChangesAsync(ct);
-            throw BadCredentials();
+            return (null, BadCredentials());
         }
 
         await users.ResetAccessFailedCountAsync(user);
@@ -69,7 +80,7 @@ public sealed class AuthService(
         audit.Event("auth.login", "User", user.Id, user.Email!, actorId: user.Id, actorName: user.DisplayName);
         var tokens = IssueTokens(user, session, now);
         await db.SaveChangesAsync(ct);
-        return tokens;
+        return (tokens, null);
     }
 
     public async Task<AuthTokens> RefreshAsync(string? refreshToken, CancellationToken ct)

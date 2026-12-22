@@ -20,6 +20,7 @@ export function Dialog({ open, onClose, title, description, wide, children }: Di
       <Radix.Portal>
         <Radix.Overlay className="fixed inset-0 z-40 bg-navy/45" />
         <Radix.Content aria-describedby={description ? undefined : ''}
+          onPointerDownOutside={(e) => { if ((e.target as Element).closest('[aria-live]')) e.preventDefault() }}
           className={clsx('fixed inset-x-3 top-1/2 z-50 mx-auto max-h-[calc(100dvh-1.5rem)] -translate-y-1/2 overflow-y-auto rounded-panel bg-white p-5 shadow-xl', wide ? 'max-w-2xl' : 'max-w-md')}>
           <div className="mb-3 flex items-start justify-between gap-4">
             <Radix.Title className="text-lg font-semibold">{title}</Radix.Title>

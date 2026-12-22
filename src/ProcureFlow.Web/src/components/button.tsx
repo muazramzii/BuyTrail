@@ -3,13 +3,15 @@ import { LoaderCircle } from 'lucide-react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'quiet'
+type Variant = 'primary' | 'secondary' | 'danger' | 'quiet' | 'row'
 
 const styles: Record<Variant, string> = {
   primary: 'bg-brand text-white hover:bg-brand-dark active:bg-spent',
   secondary: 'border border-field bg-white text-ink hover:border-muted hover:bg-page active:bg-quiet-tint',
   danger: 'bg-bad text-white hover:bg-[#931b12] active:bg-[#7a150e]',
   quiet: 'text-quiet hover:bg-quiet-tint hover:text-ink active:bg-line',
+  /** Sits on the text line of a table row. */
+  row: 'px-0! text-brand hover:underline active:text-brand-dark md:min-h-6!',
 }
 
 const shape = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-3.5 text-[0.875rem] font-medium whitespace-nowrap transition-colors md:min-h-9'

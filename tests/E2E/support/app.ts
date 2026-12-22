@@ -99,7 +99,7 @@ export async function sourceAndAward(pages: { procurement: Page; manager: Page; 
   await procurement.getByRole('button', { name: 'Score quotations' }).click()
   await expect(procurement.getByText('Best score', { exact: true })).toBeVisible()
   const best = suppliers.reduce((a, b) => (b.price < a.price ? b : a))
-  await procurement.getByRole('button', { name: `Propose ${best.name}` }).click()
+  await procurement.getByRole('button', { name: `Propose award to ${best.name}` }).click()
   await procurement.getByRole('dialog').getByRole('textbox').fill('Lowest price with the same delivery and warranty.')
   await procurement.getByRole('dialog').getByRole('button', { name: 'Send for approval' }).click()
   await status(procurement, 'Award in approval')

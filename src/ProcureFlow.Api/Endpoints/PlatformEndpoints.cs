@@ -83,11 +83,11 @@ public static class PlatformEndpoints
         Report(reports, "commitments", (s, f, ct) => s.CommitmentsAsync(f, ct));
 
         var audit = api.MapGroup("/audit-events").WithTags("Audit");
-        audit.MapGet("/", ([AsParameters] ListQuery list, string? entityType, string? action, Guid? entityId, string? correlationId, AuditQueryService s, CancellationToken ct) =>
-            s.ListAsync(list, entityType, action, entityId, correlationId, ct)).Requires(Permissions.AuditView);
+        audit.MapGet("/", ([AsParameters] ListQuery list, string? entityType, string? action, Guid? entityId, string? correlationId, bool? signIns, AuditQueryService s, CancellationToken ct) =>
+            s.ListAsync(list, entityType, action, entityId, correlationId, signIns ?? true, ct)).Requires(Permissions.AuditView);
         audit.MapGet("/entity-types", (AuditQueryService s, CancellationToken ct) => s.EntityTypesAsync(ct)).Requires(Permissions.AuditView);
-        audit.MapGet("/export", async ([AsParameters] ListQuery list, string? entityType, string? action, AuditQueryService s, CancellationToken ct) =>
-            Csvfile(await s.ExportAsync(list, entityType, action, ct), "audit-events")).Requires(Permissions.AuditView);
+        audit.MapGet("/export", async ([AsParameters] ListQuery list, string? entityType, string? action, bool? signIns, AuditQueryService s, CancellationToken ct) =>
+            Csvfile(await s.ExportAsync(list, entityType, action, signIns ?? true, ct), "audit-events")).Requires(Permissions.AuditView);
     }
 
     /// <summary>The screen and its CSV export share one query, so both apply the same scope.</summary>

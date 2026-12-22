@@ -8,6 +8,7 @@
     "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.61.1",
     "@types/node": "22.19.1",
     "typescript": "7.1.2"

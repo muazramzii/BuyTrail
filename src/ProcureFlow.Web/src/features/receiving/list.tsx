@@ -64,7 +64,7 @@ export function OrderPicker({ status, title, action, to, empty }: { status: stri
                 { header: 'Supplier', cell: (o) => o.supplierName },
                 { header: 'Delivery due', cell: (o) => <span className="num">{formatDate(o.expectedDeliveryDate)}</span> },
                 { header: 'Accepted so far', align: 'right', cell: (o) => `${formatQuantity(o.acceptedQuantity)} of ${formatQuantity(o.orderedQuantity)}` },
-                { header: 'Action', cell: (o) => <ButtonLink to={to(o.id)} aria-label={`${action} for ${o.reference}`}>{action}</ButtonLink> },
+                { header: 'Action', action: true, cell: (o) => <ButtonLink to={to(o.id)} aria-label={`${action} for ${o.reference}`}>{action}</ButtonLink> },
               ]} />
               <Pagination {...data} onPage={(p) => list.set({ page: String(p) })} />
             </>

@@ -28,9 +28,10 @@ export function Popover({ button, label, className, children }: { button: ReactN
 
   return (
     <div ref={root} className="relative">
-      <button ref={trigger} type="button" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)}
+      <button ref={trigger} type="button" aria-expanded={open} onClick={() => setOpen(!open)}
         className="inline-flex min-h-11 items-center gap-2 rounded-control px-2.5 text-quiet transition-colors hover:bg-quiet-tint hover:text-ink active:bg-line">
-        {button}
+        <span className="sr-only">{label}</span>
+        <span aria-hidden className="contents">{button}</span>
       </button>
       {open && (
         <div className={`panel absolute right-0 z-30 mt-1 max-w-[calc(100vw-1.5rem)] shadow-lg ${className ?? 'w-64'}`}>

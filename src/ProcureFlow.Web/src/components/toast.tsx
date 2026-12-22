@@ -31,7 +31,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider value={value}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-3 z-[60] flex flex-col items-end gap-2 sm:left-auto sm:w-96">
+      {/* Only errors may cover an open dialog, because they can come from it. */}
+      <div aria-live="polite" className={clsx('pointer-events-none fixed inset-x-3 bottom-3 flex flex-col items-end gap-2 sm:left-auto sm:w-96', toasts.some((t) => t.kind === 'error') ? 'z-[60]' : 'z-[45]')}>
         {toasts.map(({ id, kind, text, link }) => {
           const Icon = icons[kind]
           return (

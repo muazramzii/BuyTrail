@@ -96,7 +96,7 @@ export function BudgetTable() {
               { header: 'Committed', align: 'right', cell: (b) => formatMoney(b.committed) },
               { header: 'Spent', sort: 'spent', align: 'right', cell: (b) => formatMoney(b.spent) },
               { header: 'Available', sort: 'available', align: 'right', cell: (b) => <span className="font-semibold">{formatMoney(b.available)}</span> },
-              ...(manage ? [{ header: 'Change', cell: (b: BudgetDto) => <Button variant="quiet" onClick={() => setEditing(b)} aria-label={`Change allocation for ${b.departmentName}, ${b.categoryName}`}>Change</Button> }] : []),
+              ...(manage ? [{ header: 'Change', action: true, cell: (b: BudgetDto) => <Button variant="row" onClick={() => setEditing(b)} aria-label={`Change allocation for ${b.departmentName}, ${b.categoryName}`}>Change</Button> }] : []),
             ]} />
             <Pagination {...data} onPage={(p) => list.set({ page: String(p) })} />
           </>

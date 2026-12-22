@@ -190,9 +190,9 @@ public sealed class DashboardService(UseCase uc, ApprovalService approvals)
             .SumAsync(p => p.Amount, ct), "money", "In the selected period", "/invoices?status=PartiallyPaid,Paid"));
         actions.AddRange(await invitations.OrderBy(r => r.Deadline).Take(MaxActions)
             .Select(r => new DashboardAction("quote", r.Reference + ": " + r.Title, "Submit a quotation", "/portal/invitations/" + r.Id, null, r.PublishedAt)).ToListAsync(ct));
-        actions.AddRange(await orders.Where(o => o.Status == PurchaseOrderStatus.Issued).Take(MaxActions)
+        actions.AddRange(await orders.Where(o => o.Status == PurchaseOrderStatus.Issued).OrderBy(o => o.IssuedAt).Take(MaxActions)
             .Select(o => new DashboardAction("acknowledge", o.Reference + ": " + o.Title, "Acknowledge or decline", "/purchase-orders/" + o.Id, null, o.IssuedAt)).ToListAsync(ct));
-        actions.AddRange(await invoices.Where(i => i.Status == InvoiceStatus.CorrectionRequired).Take(MaxActions)
+        actions.AddRange(await invoices.Where(i => i.Status == InvoiceStatus.CorrectionRequired).OrderBy(i => i.UpdatedAt).Take(MaxActions)
             .Select(i => new DashboardAction("correct", i.SupplierInvoiceNo, "Correction requested: " + i.StatusReason, "/invoices/" + i.Id, i.Total, i.UpdatedAt)).ToListAsync(ct));
     }
 }

@@ -36,6 +36,26 @@ public sealed partial class AuthTests
         var jar = Jar(response);
         var me = await SendAsync(http, HttpMethod.Get, "/api/v1/auth/me", jar);
         Assert.Contains(w.Employee.User.Email!, await me.Content.ReadAsStringAsync());
+
+        async Task<IEnumerable<string>> Actions(string query) =>
+            (await w.Auditor.GetAsync<PagedResult<Application.Platform.AuditEventDto>>($"/audit-events?entityId={w.Employee.Id}{query}")).Items.Select(e => e.Action);
+        Assert.Contains("auth.login", await Actions(""));
+        Assert.DoesNotContain("auth.login", await Actions("&signIns=false"));
+    }
+
+    [Fact]
+    public async Task Parallel_sign_ins_all_work_and_parallel_guesses_still_lock_the_account()
+    {
+        var w = await World.CreateAsync();
+        await SetPasswordAsync(w.Employee.Id);
+        using var http = TestHost.Instance.Client();
+        var mixed = await Task.WhenAll(new[] { Password, "wrong-1", Password, "wrong-2", Password }.Select(p => LoginAsync(http, w.Employee.User!.Email!, p)));
+        Assert.Equal([HttpStatusCode.NoContent, HttpStatusCode.Unauthorized, HttpStatusCode.NoContent, HttpStatusCode.Unauthorized, HttpStatusCode.NoContent],
+            mixed.Select(r => r.StatusCode));
+
+        await Task.WhenAll(Enumerable.Range(0, 7).Select(i => LoginAsync(http, w.Employee.User!.Email!, $"guess-{i}")));
+        var locked = await (await LoginAsync(http, w.Employee.User!.Email!, Password)).Content.ReadFromJsonAsync<Problem>();
+        Assert.Equal("auth.locked", locked!.Code);
     }
 
     [Fact]

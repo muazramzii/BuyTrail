@@ -54,7 +54,7 @@ public interface IAppDbContext
     Task<int> SaveChangesAsync(CancellationToken ct = default);
 
     /// <summary>Takes an update lock on one row until the transaction ends. Call it before loading the row.</summary>
-    Task LockAsync<T>(Guid id, CancellationToken ct) where T : Aggregate;
+    Task LockAsync<T>(Guid id, CancellationToken ct) where T : class;
 
     Task<string> NextReferenceAsync(string prefix, CancellationToken ct);
 }

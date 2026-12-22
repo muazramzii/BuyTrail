@@ -10,19 +10,20 @@ public sealed record AuditEventDto(
 
 public sealed class AuditQueryService(IAppDbContext db)
 {
-    public async Task<PagedResult<AuditEventDto>> ListAsync(ListQuery list, string? entityType, string? action, Guid? entityId, string? correlationId, CancellationToken ct) =>
-        await Filter(list, entityType, action, entityId, correlationId).ToPageAsync(list, ct);
+    public async Task<PagedResult<AuditEventDto>> ListAsync(ListQuery list, string? entityType, string? action, Guid? entityId, string? correlationId, bool signIns, CancellationToken ct) =>
+        await Filter(list, entityType, action, entityId, correlationId, signIns).ToPageAsync(list, ct);
 
-    public async Task<IReadOnlyList<AuditEventDto>> ExportAsync(ListQuery list, string? entityType, string? action, CancellationToken ct) =>
-        await Filter(list, entityType, action, null, null).Take(10_000).ToListAsync(ct);
+    public async Task<IReadOnlyList<AuditEventDto>> ExportAsync(ListQuery list, string? entityType, string? action, bool signIns, CancellationToken ct) =>
+        await Filter(list, entityType, action, null, null, signIns).Take(10_000).ToListAsync(ct);
 
     public async Task<IReadOnlyList<string>> EntityTypesAsync(CancellationToken ct) =>
         await db.AuditEvents.Select(e => e.EntityType).Distinct().OrderBy(t => t).ToListAsync(ct);
 
-    private IQueryable<AuditEventDto> Filter(ListQuery list, string? entityType, string? action, Guid? entityId, string? correlationId)
+    private IQueryable<AuditEventDto> Filter(ListQuery list, string? entityType, string? action, Guid? entityId, string? correlationId, bool signIns)
     {
         var query = db.AuditEvents.AsNoTracking();
         if (!string.IsNullOrEmpty(entityType)) query = query.Where(e => e.EntityType == entityType);
+        if (!signIns) query = query.Where(e => !e.Action.StartsWith("auth."));
         if (!string.IsNullOrEmpty(action)) query = query.Where(e => e.Action.StartsWith(action));
         if (entityId is not null) query = query.Where(e => e.EntityId == entityId);
         if (!string.IsNullOrEmpty(correlationId)) query = query.Where(e => e.CorrelationId == correlationId);

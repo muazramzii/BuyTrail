@@ -56,7 +56,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     EntityEntry IAppDbContext.Entry(object entity) => Entry(entity);
 
-    public async Task LockAsync<T>(Guid id, CancellationToken ct) where T : Aggregate
+    public async Task LockAsync<T>(Guid id, CancellationToken ct) where T : class
     {
         if (Database.CurrentTransaction is null) throw new InvalidOperationException("Row locks need an open transaction.");
         var table = Model.FindEntityType(typeof(T))!.GetTableName()!;

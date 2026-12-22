@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useScrollable } from '@/lib/use-scrollable'
 import { Button } from './button'
 
 export interface Column<T> {
@@ -11,6 +12,8 @@ export interface Column<T> {
   sort?: string
   /** The field that heads the row on a phone. */
   lead?: boolean
+  /** Holds a button that names itself, so phones do not repeat the heading. */
+  action?: boolean
 }
 
 interface DataTableProps<T> {
@@ -26,6 +29,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, sort, onSort }: D
   const sortable = onSort ? columns.filter((c) => c.sort) : []
   const current = sort?.replace(/^-/, '')
   const descending = sort?.startsWith('-')
+  const [box, scrolls] = useScrollable<HTMLDivElement>()
   return (
     <>
       {sortable.length > 0 && (
@@ -40,20 +44,21 @@ export function DataTable<T>({ caption, columns, rows, rowKey, sort, onSort }: D
           </select>
         </label>
       )}
-      <div className="md:overflow-x-auto">
+      <div ref={box} className="md:overflow-x-auto" {...(scrolls && { tabIndex: 0, role: 'region', 'aria-label': `${caption}, scrolls sideways` })}>
         <table role="table" className="grid-table stacks">
           <caption className="sr-only">{caption}</caption>
           <thead role="rowgroup">
             <tr role="row">
               {columns.map((c) => (
                 <th key={c.header} role="columnheader" scope="col" className={clsx(c.align)} aria-sort={c.sort && c.sort === current ? (descending ? 'descending' : 'ascending') : undefined}>
-                  {c.sort && onSort ? (
+                  {c.sort && onSort ? (<>
+                    <span className="md:hidden">{c.header}</span>
                     <button type="button" onClick={() => onSort(c.sort === current && !descending ? `-${c.sort}` : c.sort!)}
-                      className="-mx-1 inline-flex items-center gap-1 rounded px-1 hover:text-ink active:text-brand">
+                      className="-mx-1 hidden min-h-6 items-center gap-1 rounded px-1 hover:text-ink active:text-brand md:inline-flex">
                       {c.header}
                       {c.sort === current && (descending ? <ArrowDown aria-hidden className="size-3.5" /> : <ArrowUp aria-hidden className="size-3.5" />)}
                     </button>
-                  ) : c.header}
+                  </>) : c.header}
                 </th>
               ))}
             </tr>
@@ -64,7 +69,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, sort, onSort }: D
                 {columns.map((c) => {
                   const content = c.cell(row)
                   const empty = content === '' || content === null || content === undefined || content === false
-                  return <td key={c.header} role="cell" data-label={c.header} className={clsx(c.align, c.lead && 'lead', empty && 'none')}><div>{content}</div></td>
+                  return <td key={c.header} role="cell" data-label={c.action ? undefined : c.header} className={clsx(c.align, c.lead && 'lead', empty && 'none')}><div>{content}</div></td>
                 })}
               </tr>
             ))}

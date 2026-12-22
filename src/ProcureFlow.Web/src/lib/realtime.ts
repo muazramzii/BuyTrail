@@ -16,7 +16,7 @@ export function useRealtime(userId: string | undefined) {
     let timer: ReturnType<typeof setTimeout> | undefined
     const connection = new HubConnectionBuilder().withUrl('/hubs/notifications').configureLogging(LogLevel.None).build()
     connection.on('notification', (n: Payload) => {
-      toast.info(`${n.title}. ${n.message}`, n.link)
+      if (!document.querySelector('[role=dialog]')) toast.info(`${n.title}. ${n.message}`, n.link)
       void client.invalidateQueries()
     })
 

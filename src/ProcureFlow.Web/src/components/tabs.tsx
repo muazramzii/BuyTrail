@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useCurrentInView } from '@/lib/use-scrollable'
 
 export interface Tab { key: string; label: string; count?: number; content: ReactNode }
 
@@ -15,6 +16,8 @@ export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
   const buttons = useRef<Array<HTMLButtonElement | null>>([])
   const found = tabs.findIndex((t) => t.key === params.get('tab'))
   const active = Math.max(0, found)
+  const strip = useRef<HTMLDivElement>(null)
+  useCurrentInView(active, strip)
   const select = (index: number) => setParams((p) => {
     p.set('tab', tabs[index]!.key)
     return p
@@ -31,7 +34,7 @@ export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
 
   return (
     <>
-      <div role="tablist" aria-label={label} onKeyDown={move} className="flex overflow-x-auto border-b border-line px-1">
+      <div ref={strip} role="tablist" aria-label={label} onKeyDown={move} className="flex overflow-x-auto border-b border-line px-1">
         {tabs.map((tab, i) => (
           <button key={tab.key} ref={(el) => { buttons.current[i] = el }} type="button" role="tab" id={`${id}-${tab.key}`} aria-selected={i === active}
             aria-controls={`${id}-panel`} tabIndex={i === active ? 0 : -1} onClick={() => select(i)} className={style(i === active)}>
@@ -47,8 +50,10 @@ export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
 
 /** Filters that look like tabs. They change the list, not the panel, so they are plain toggle buttons. */
 export function FilterTabs({ label, options, value, onChange }: { label: string; options: Array<{ value: string; label: string }>; value: string; onChange: (value: string) => void }) {
+  const strip = useRef<HTMLDivElement>(null)
+  useCurrentInView(value, strip)
   return (
-    <div role="group" aria-label={label} className="flex overflow-x-auto border-b border-line px-1">
+    <div ref={strip} role="group" aria-label={label} className="flex overflow-x-auto border-b border-line px-1">
       {options.map((o) => (
         <button key={o.label} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)} className={style(o.value === value)}>{o.label}</button>
       ))}
