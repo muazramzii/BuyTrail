@@ -16,8 +16,14 @@ public static class Errors
             Status = status,
             Title = status switch
             {
-                400 => "Invalid request", 401 => "Not signed in", 403 => "Not allowed", 404 => "Not found", 409 => "Conflict",
-                422 => "Not possible", 429 => "Too many requests", _ => "Something went wrong"
+                400 => "Invalid request",
+                401 => "Not signed in",
+                403 => "Not allowed",
+                404 => "Not found",
+                409 => "Conflict",
+                422 => "Not possible",
+                429 => "Too many requests",
+                _ => "Something went wrong"
             },
             Type = $"https://httpstatuses.io/{status}",
             Detail = detail,
@@ -39,8 +45,12 @@ public sealed class ExceptionHandler(ILogger<ExceptionHandler> log) : IException
             case AppException e:
                 await Errors.WriteAsync(context, e.Kind switch
                 {
-                    ErrorKind.Validation => 400, ErrorKind.Unauthorized => 401, ErrorKind.Forbidden => 403,
-                    ErrorKind.NotFound => 404, ErrorKind.Conflict => 409, _ => 422
+                    ErrorKind.Validation => 400,
+                    ErrorKind.Unauthorized => 401,
+                    ErrorKind.Forbidden => 403,
+                    ErrorKind.NotFound => 404,
+                    ErrorKind.Conflict => 409,
+                    _ => 422
                 }, e.Code, e.Message, e.Errors);
                 return true;
             case BadHttpRequestException e:

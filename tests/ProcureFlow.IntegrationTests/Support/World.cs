@@ -70,9 +70,17 @@ public sealed class World
                 var email = $"{role}{n}.{_tag}@example.test".ToLowerInvariant();
                 var user = new AppUser
                 {
-                    Id = Guid.CreateVersion7(), UserName = email, NormalizedUserName = email.ToUpperInvariant(), Email = email, NormalizedEmail = email.ToUpperInvariant(),
-                    DisplayName = $"{role} {n} {_tag}", DepartmentId = departmentId, IsActive = true, CreatedAt = DateTimeOffset.UtcNow,
-                    SecurityStamp = Guid.NewGuid().ToString("N"), LockoutEnabled = true
+                    Id = Guid.CreateVersion7(),
+                    UserName = email,
+                    NormalizedUserName = email.ToUpperInvariant(),
+                    Email = email,
+                    NormalizedEmail = email.ToUpperInvariant(),
+                    DisplayName = $"{role} {n} {_tag}",
+                    DepartmentId = departmentId,
+                    IsActive = true,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    SecurityStamp = Guid.NewGuid().ToString("N"),
+                    LockoutEnabled = true
                 };
                 db.Users.Add(user);
                 db.UserRoles.Add(new IdentityUserRole<Guid> { UserId = user.Id, RoleId = roles[role] });

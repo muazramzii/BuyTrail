@@ -71,7 +71,7 @@ export default function RfqDetail() {
               { stage: 'Order', documents: r.order ? [r.order] : [] },
             ]} />
             <div className="space-y-5">
-              {r.status === 'Draft' && r.canManage && <RfqEditor rfq={r} />}
+              {r.status === 'Draft' && r.canManage && <RfqEditor key={r.id} rfq={r} />}
               {compare && <Comparison key={r.rowVersion} rfq={r} />}
               <Panel flush>
                 <Tabs label="RFQ details" tabs={[

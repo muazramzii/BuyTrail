@@ -112,7 +112,7 @@ function InvoiceEditor({ proposal, saved }: { proposal: BillingProposal; saved?:
             </table>
           </div>
         </Panel>
-        <div className="panel sticky bottom-0 z-10 -mx-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-none border-x-0 px-4 py-3 md:mx-0 md:rounded-panel md:border-x">
+        <div data-action-bar className="panel sticky bottom-0 z-10 -mx-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-none border-x-0 px-4 py-3 md:mx-0 md:rounded-panel md:border-x">
           <dl className="num flex flex-wrap gap-x-6 gap-y-1">
             <div className="hidden sm:block"><dt className="text-[0.8125rem] text-muted">Subtotal</dt><dd>{formatMoney(figures.subtotal)}</dd></div>
             <div className="hidden sm:block"><dt className="text-[0.8125rem] text-muted">Tax</dt><dd>{formatMoney(figures.tax)}</dd></div>

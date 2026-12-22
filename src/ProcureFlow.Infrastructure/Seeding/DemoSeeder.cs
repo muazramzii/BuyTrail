@@ -59,7 +59,8 @@ public sealed class DemoSeeder(IServiceScopeFactory scopes, AppDbContext db, ICo
         var emails = Staff.Select(s => s.Email).Concat(Vendors.Select(v => SupplierEmail(v.Code))).ToList();
         var found = await db.Users.Where(u => emails.Contains(u.Email!)).Select(u => new
         {
-            u.Email, u.DisplayName,
+            u.Email,
+            u.DisplayName,
             Supplier = db.SupplierUsers.Where(s => s.UserId == u.Id).Select(s => s.Supplier!.Name).FirstOrDefault()
         }).ToListAsync(ct);
         return [.. found.OrderBy(u => emails.IndexOf(u.Email!)).Select(u => new DemoAccount(u.Email!, u.DisplayName,
@@ -147,8 +148,14 @@ public sealed class DemoSeeder(IServiceScopeFactory scopes, AppDbContext db, ICo
         {
             var supplier = new Supplier
             {
-                Code = v.Code, Name = v.Name, RegistrationNo = $"DEMO-REG-{i + 1:000}", TaxNo = $"DEMO-TAX-{i + 1:000}", ContactName = v.Contact,
-                Email = SupplierEmail(v.Code), Phone = v.Phone, Address = v.Address
+                Code = v.Code,
+                Name = v.Name,
+                RegistrationNo = $"DEMO-REG-{i + 1:000}",
+                TaxNo = $"DEMO-TAX-{i + 1:000}",
+                ContactName = v.Contact,
+                Email = SupplierEmail(v.Code),
+                Phone = v.Phone,
+                Address = v.Address
             };
             supplier.SetCategories([.. v.Categories.Select(c => categories[c].Id)]);
             return supplier;

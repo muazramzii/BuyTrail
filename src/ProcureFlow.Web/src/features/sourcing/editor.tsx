@@ -13,12 +13,18 @@ import { WeightsEditor, weightTotal } from './weights'
 
 interface Values { title: string; terms: string; deadline: string; weights: ScoringWeights; supplierIds: string[] }
 
+const valuesOf = (rfq: RfqDto): Values => ({
+  title: rfq.title, terms: rfq.terms, deadline: rfq.deadline ? instantToLocal(rfq.deadline) : '', weights: rfq.weights, supplierIds: rfq.invitations.map((i) => i.supplierId),
+})
+
 export function RfqEditor({ rfq }: { rfq: RfqDto }) {
+  // The version being edited. A colleague's save then shows as a conflict instead of replacing what was typed here.
+  const [base, setBase] = useState(rfq)
   const suppliers = useGet<PagedResultOfSupplierDto>('/suppliers', { categoryId: rfq.categoryId, status: 'Active', pageSize: 100 })
   const [failure, setFailure] = useState('')
   const [publishing, setPublishing] = useState<Values | null>(null)
-  const { register, control, handleSubmit, setError, formState: { errors, isDirty } } = useForm<Values>({
-    values: { title: rfq.title, terms: rfq.terms, deadline: rfq.deadline ? instantToLocal(rfq.deadline) : '', weights: rfq.weights, supplierIds: rfq.invitations.map((i) => i.supplierId) },
+  const { register, control, handleSubmit, setError, reset, formState: { errors, isDirty } } = useForm<Values>({
+    defaultValues: valuesOf(rfq),
   })
   const fail = (error: Parameters<typeof placeErrors>[0]) => {
     setPublishing(null)
@@ -28,12 +34,17 @@ export function RfqEditor({ rfq }: { rfq: RfqDto }) {
   const save = useCommand<RfqDto>({ onError: fail })
   const publish = useCommand<RfqDto>({ success: (r) => `${r.reference} was sent to ${r.invitations.length} supplier${r.invitations.length === 1 ? '' : 's'}.`, onError: fail })
 
-  const store = (values: Values) => {
+  const store = async (values: Values) => {
     setFailure('')
-    return save.mutateAsync({
+    const saved = await save.mutateAsync({
       path: `/rfqs/${rfq.id}`, method: 'PUT',
-      body: { ...values, deadline: values.deadline ? localToInstant(values.deadline) : null, supplierIds: values.supplierIds || [], rowVersion: rfq.rowVersion },
+      body: { ...values, deadline: values.deadline ? localToInstant(values.deadline) : null, supplierIds: values.supplierIds || [], rowVersion: base.rowVersion },
     }).catch(() => null)
+    if (saved) {
+      setBase(saved)
+      reset(valuesOf(saved))
+    }
+    return saved
   }
   const review = handleSubmit((values) => {
     let ok = true
@@ -45,7 +56,7 @@ export function RfqEditor({ rfq }: { rfq: RfqDto }) {
     if (ok) setPublishing(values)
   })
   const send = async () => {
-    const current = isDirty ? await store(publishing!) : rfq
+    const current = isDirty ? await store(publishing!) : base
     if (current) await publish.mutateAsync({ path: `/rfqs/${rfq.id}/publish`, body: { rowVersion: current.rowVersion } }).catch(() => null)
   }
 
@@ -70,7 +81,7 @@ export function RfqEditor({ rfq }: { rfq: RfqDto }) {
           </QueryView>
           {errors.supplierIds && <p role="alert" className="text-[0.8125rem] text-bad">{errors.supplierIds.message}</p>}
         </fieldset>
-        <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+        <div data-action-bar className="flex flex-wrap gap-2 border-t border-line pt-4">
           <Button variant="primary" disabled={save.isPending} onClick={() => void review()}>Publish to suppliers</Button>
           <Button busy={save.isPending && !publishing} disabled={!isDirty} onClick={() => void handleSubmit(store)()}>Save draft</Button>
         </div>

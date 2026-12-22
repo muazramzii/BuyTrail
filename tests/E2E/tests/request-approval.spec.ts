@@ -23,7 +23,7 @@ test('a request is sent back, revised, approved twice and reserves budget', asyn
   await employee.getByRole('tab', { name: /Submitted versions/ }).click()
   await expect(employee.getByRole('tabpanel')).toContainText('RM 621.10')
   await employee.getByRole('tab', { name: 'History' }).click()
-  await expect(employee.getByRole('tabpanel')).toContainText('Requisition returned')
+  await expect(employee.getByRole('tabpanel')).toContainText('Request returned')
 })
 
 test('a rejected request shows the reason and cannot be edited', async ({ as }) => {

@@ -118,7 +118,7 @@ function ReceiptEditor({ source, saved }: { source: Source; saved?: ReceiptDto }
             </table>
           </div>
         </Panel>
-        <div className="panel sticky bottom-0 z-10 -mx-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-none border-x-0 px-4 py-3 md:mx-0 md:rounded-panel md:border-x">
+        <div data-action-bar className="panel sticky bottom-0 z-10 -mx-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-none border-x-0 px-4 py-3 md:mx-0 md:rounded-panel md:border-x">
           <p className="num" aria-live="polite"><strong>{formatQuantity(round(accepted))}</strong> accepted, <strong>{formatQuantity(round(rejected))}</strong> rejected</p>
           <div className="flex flex-wrap gap-2">
             <ButtonLink to={saved ? `/receiving/${saved.id}` : `/purchase-orders/${source.orderId}`} variant="quiet">Cancel</ButtonLink>

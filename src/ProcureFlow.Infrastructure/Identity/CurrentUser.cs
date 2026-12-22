@@ -54,7 +54,9 @@ public sealed class CurrentUserLoader(AppDbContext db, CurrentUser current, Time
     {
         var user = await db.Users.AsNoTracking().Where(u => u.Id == userId && u.IsActive).Select(u => new
         {
-            u.DisplayName, u.DepartmentId, u.MustChangePassword,
+            u.DisplayName,
+            u.DepartmentId,
+            u.MustChangePassword,
             Roles = db.UserRoles.Where(ur => ur.UserId == u.Id).Join(db.Roles, ur => ur.RoleId, r => r.Id, (_, r) => r.Name!).ToList(),
             SupplierId = db.SupplierUsers.Where(s => s.UserId == u.Id).Select(s => (Guid?)s.SupplierId).FirstOrDefault(),
             Managed = db.Departments.Where(d => d.ManagerId == u.Id || d.AlternateApproverId == u.Id).Select(d => d.Id).ToList(),

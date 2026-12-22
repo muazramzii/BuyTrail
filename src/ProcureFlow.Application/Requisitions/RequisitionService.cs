@@ -217,7 +217,16 @@ public sealed class RequisitionService(UseCase uc, ApprovalWorkflow workflow, Ap
 
     private static string Snapshot(Requisition r) => JsonSerializer.Serialize(new
     {
-        r.Reference, r.Title, r.DepartmentId, r.CostCentreId, r.CategoryId, r.RequiredDate, r.Justification, r.Subtotal, r.TaxTotal, r.Total,
+        r.Reference,
+        r.Title,
+        r.DepartmentId,
+        r.CostCentreId,
+        r.CategoryId,
+        r.RequiredDate,
+        r.Justification,
+        r.Subtotal,
+        r.TaxTotal,
+        r.Total,
         Lines = r.Lines.OrderBy(l => l.LineNo).Select(l => new { l.LineNo, l.Description, l.Specification, l.Quantity, l.UnitId, l.UnitPrice, l.TaxRate, l.NetAmount, l.TaxAmount })
     });
 }

@@ -31,8 +31,11 @@ export const test = base.extend<Fixtures>({
 
 export const unique = (title: string) => `${title} ${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`
 
-/** The document number is the last part of the page title's first word. */
-export const referenceOf = async (page: Page) => (await page.title()).split(' ')[0]!
+/** Reads the document number from the page title, once the page for that kind of document is open. */
+export async function referenceOf(page: Page, kind: 'REQ' | 'RFQ' | 'PO' | 'INV') {
+  await expect(page).toHaveTitle(new RegExp(`^${kind}-`))
+  return (await page.title()).split(' ')[0]!
+}
 
 /** The status badge beside the document number. */
 export const status = (page: Page, text: string) => expect(page.locator('main header').getByText(text, { exact: true })).toBeVisible()
@@ -54,7 +57,7 @@ export async function raiseRequest(page: Page, { title, quantity, price, categor
   await page.getByRole('dialog').getByRole('button', { name: 'Send for approval' }).click()
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
   await status(page, 'With manager')
-  const reference = await referenceOf(page)
+  const reference = await referenceOf(page, 'REQ')
   return { reference, url: new URL(page.url()).pathname }
 }
 
@@ -81,7 +84,7 @@ export async function sourceAndAward(pages: { procurement: Page; manager: Page; 
   await procurement.getByRole('button', { name: 'Publish to suppliers' }).click()
   await procurement.getByRole('dialog').getByRole('button', { name: 'Publish' }).click()
   await status(procurement, 'Open for quotes')
-  const reference = await referenceOf(procurement)
+  const reference = await referenceOf(procurement, 'RFQ')
 
   for (const s of suppliers) {
     await s.page.goto(`/portal/invitations/${id}`)
@@ -116,7 +119,7 @@ export async function orderAndIssue({ procurement, finance }: { procurement: Pag
   await procurement.getByRole('button', { name: 'Submit for approval' }).click()
   await procurement.getByRole('dialog').getByRole('button', { name: 'Send for approval' }).click()
   await status(procurement, 'In approval')
-  const reference = await referenceOf(procurement)
+  const reference = await referenceOf(procurement, 'PO')
   await decide(finance, reference, 'Approve')
   await procurement.goto(url)
   await procurement.getByRole('button', { name: 'Issue to supplier' }).click()
@@ -165,5 +168,5 @@ export async function bill(page: Page, orderUrl: string, fields: Record<string, 
   await page.getByRole('button', { name: 'Submit invoice' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Submit invoice' }).click()
   await expect(page).toHaveURL(/\/invoices\/[0-9a-f-]{36}$/)
-  return { reference: await referenceOf(page), url: new URL(page.url()).pathname }
+  return { reference: await referenceOf(page, 'INV'), url: new URL(page.url()).pathname }
 }

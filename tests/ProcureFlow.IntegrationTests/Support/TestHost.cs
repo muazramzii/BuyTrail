@@ -51,7 +51,9 @@ public sealed class TestHost : WebApplicationFactory<Program>
 
     public HttpClient Client() => CreateClient(new WebApplicationFactoryClientOptions
     {
-        BaseAddress = new Uri("https://localhost"), HandleCookies = false, AllowAutoRedirect = false
+        BaseAddress = new Uri("https://localhost"),
+        HandleCookies = false,
+        AllowAutoRedirect = false
     });
 
     /// <summary>Runs code against the database outside the API, for arranging data and checking what was stored.</summary>

@@ -3,6 +3,11 @@
     <UserSecretsId>procureflow-api</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Local keys, demo passwords and uploads must never reach a published build. -->
+    <Content Remove="App_Data/**" />
+    <None Remove="App_Data/**" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\ProcureFlow.Infrastructure\ProcureFlow.Infrastructure.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />

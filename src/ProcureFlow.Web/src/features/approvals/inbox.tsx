@@ -73,7 +73,7 @@ function Detail({ id, onDone, onBack }: { id: string; onDone: () => void; onBack
               <Timeline entries={[{ title: 'Sent for approval', state: 'done', by: a.requestedBy, at: a.createdAt }, ...approvalEntries(a as never)]} />
             </section>
             {a.canDecide ? (
-              <div className="sticky bottom-0 flex flex-wrap items-center gap-2 rounded-b-panel border-t border-line bg-white p-4">
+              <div data-action-bar className="sticky bottom-0 flex flex-wrap items-center gap-2 rounded-b-panel border-t border-line bg-white p-4">
                 <Button variant="primary" onClick={() => setKind('approve')}>Approve</Button>
                 <Button onClick={() => setKind('return')}>Send back</Button>
                 <Button variant="quiet" className="text-bad!" onClick={() => setKind('reject')}>Reject</Button>

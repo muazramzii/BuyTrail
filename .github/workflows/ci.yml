@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      sql: &sql
+        image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04
+        env:
+          ACCEPT_EULA: "Y"
+          # Lives as long as the job and is reachable only from it.
+          MSSQL_SA_PASSWORD: Ci-${{ github.run_id }}-Sql
+        ports: ["1433:1433"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"
+          --health-interval 5s --health-timeout 5s --health-retries 20 --health-start-period 20s
+    env:
+      PROCUREFLOW_TEST_SQL: Server=localhost;User Id=sa;Password=Ci-${{ github.run_id }}-Sql;TrustServerCertificate=True
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - name: Check formatting
+        run: dotnet format --verify-no-changes --no-restore --exclude src/ProcureFlow.Infrastructure/Persistence/Migrations
+      - name: Check that migrations match the model
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --project src/ProcureFlow.Infrastructure --startup-project src/ProcureFlow.Infrastructure --configuration Release --no-build
+      - run: dotnet test tests/ProcureFlow.UnitTests --no-build -c Release
+      - run: dotnet test tests/ProcureFlow.IntegrationTests --no-build -c Release
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: src/ProcureFlow.Web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/ProcureFlow.Web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+
+  browser:
+    needs: [backend, web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      sql: *sql
+    env:
+      E2E_CONNECTION: Server=localhost;Database=ProcureFlow_E2E;User Id=sa;Password=Ci-${{ github.run_id }}-Sql;TrustServerCertificate=True
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            src/ProcureFlow.Web/package-lock.json
+            tests/E2E/package-lock.json
+      - run: dotnet build src/ProcureFlow.Api -c Release
+      - run: npm ci && npm run build
+        working-directory: src/ProcureFlow.Web
+      - run: npm ci && npx playwright install --with-deps chromium && npx playwright test
+        working-directory: tests/E2E
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-test-report
+          path: tests/E2E/playwright-report
+          retention-days: 7
+
+  image:
+    needs: [backend, web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --tag procureflow:ci .

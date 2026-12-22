@@ -88,7 +88,7 @@ function QuoteForm({ rfq }: { rfq: PortalInvitation }) {
           <Field label="Notes and conditions" optional error={errors.terms?.message} className="sm:col-span-2 lg:col-span-5">{(c) => <textarea {...c} rows={2} maxLength={4000} {...register('terms')} />}</Field>
         </div>
         <Totals rows={[['Subtotal', formatMoney(figures.subtotal)], ['Tax', formatMoney(figures.tax)], ['Shipping', formatMoney(values.shippingAmount || 0)]]} total={formatMoney(figures.total)} />
-        <div className="flex justify-end"><Button type="submit" variant="primary">{last ? 'Submit new version' : 'Submit quotation'}</Button></div>
+        <div data-action-bar className="flex justify-end"><Button type="submit" variant="primary">{last ? 'Submit new version' : 'Submit quotation'}</Button></div>
       </form>
       <ConfirmDialog open={offer !== null} onClose={() => setOffer(null)} title="Submit this quotation?" action="Submit quotation" busy={submit.isPending} onConfirm={send}
         description={`Your offer totals ${formatMoney(figures.total)} and is valid until ${offer ? formatDate(offer.validUntil) : ''}. You can revise it until ${formatDateTime(rfq.deadline)}.`} />

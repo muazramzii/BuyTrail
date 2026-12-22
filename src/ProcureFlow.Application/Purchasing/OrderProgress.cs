@@ -40,6 +40,6 @@ public static class OrderProgress
         return await db.Invoices.AsNoTracking()
             .Where(i => i.PurchaseOrderId == orderId && i.Id != excludeInvoiceId && holding.Contains(i.Status))
             .GroupBy(_ => 1).Select(g => new BilledTotals(g.Sum(i => i.Total), g.Sum(i => i.ShippingAmount)))
-            .FirstOrDefaultAsync(ct) ?? new BilledTotals(0, 0);
+            .SingleOrDefaultAsync(ct) ?? new BilledTotals(0, 0);
     }
 }

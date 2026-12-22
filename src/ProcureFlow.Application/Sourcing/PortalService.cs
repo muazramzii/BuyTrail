@@ -37,7 +37,11 @@ public sealed class PortalService(UseCase uc)
         if (list.Term is { } term) query = query.Where(r => r.Reference.Contains(term) || r.Title.Contains(term));
         var page = await query.OrderByDescending(r => r.PublishedAt).Select(r => new
         {
-            r.Id, r.Reference, r.Title, r.Status, r.Deadline,
+            r.Id,
+            r.Reference,
+            r.Title,
+            r.Status,
+            r.Deadline,
             Invitation = r.Invitations.Where(i => i.SupplierId == supplierId).Select(i => i.Status).First(),
             Total = Db.Quotations.Where(q => q.RfqId == r.Id && q.SupplierId == supplierId)
                 .SelectMany(q => q.Versions.Where(v => v.VersionNo == q.CurrentVersionNo)).Select(v => (decimal?)v.Total).FirstOrDefault(),

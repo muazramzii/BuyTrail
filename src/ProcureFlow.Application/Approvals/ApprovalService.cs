@@ -141,22 +141,22 @@ public sealed class ApprovalService(UseCase uc, ApprovalWorkflow workflow, IEnum
                 change = a.Status == ApprovalStatus.Pending ? a.Amount : 0;
                 break;
             case ApprovalDocumentType.PurchaseOrder:
-            {
-                var order = await Db.PurchaseOrders.Where(o => o.Id == a.DocumentId)
-                    .Select(o => new { o.BudgetAllocationId, o.Requisition!.ReservedAmount }).FirstOrDefaultAsync(ct);
-                allocationId = order?.BudgetAllocationId;
-                change = a.Status == ApprovalStatus.Pending ? Math.Max(0, a.Amount - (order?.ReservedAmount ?? 0)) : 0;
-                break;
-            }
+                {
+                    var order = await Db.PurchaseOrders.Where(o => o.Id == a.DocumentId)
+                        .Select(o => new { o.BudgetAllocationId, o.Requisition!.ReservedAmount }).FirstOrDefaultAsync(ct);
+                    allocationId = order?.BudgetAllocationId;
+                    change = a.Status == ApprovalStatus.Pending ? Math.Max(0, a.Amount - (order?.ReservedAmount ?? 0)) : 0;
+                    break;
+                }
             case ApprovalDocumentType.PurchaseOrderAmendment:
-            {
-                var order = await Db.PurchaseOrders.Where(o => o.Id == a.DocumentId)
-                    .Select(o => new { o.BudgetAllocationId, Current = o.Versions.Where(v => v.VersionNo == o.CurrentVersionNo).Select(v => v.Total).First() })
-                    .FirstOrDefaultAsync(ct);
-                allocationId = order?.BudgetAllocationId;
-                change = a.Status == ApprovalStatus.Pending && order is not null ? a.Amount - order.Current : 0;
-                break;
-            }
+                {
+                    var order = await Db.PurchaseOrders.Where(o => o.Id == a.DocumentId)
+                        .Select(o => new { o.BudgetAllocationId, Current = o.Versions.Where(v => v.VersionNo == o.CurrentVersionNo).Select(v => v.Total).First() })
+                        .FirstOrDefaultAsync(ct);
+                    allocationId = order?.BudgetAllocationId;
+                    change = a.Status == ApprovalStatus.Pending && order is not null ? a.Amount - order.Current : 0;
+                    break;
+                }
         }
         if (allocationId is null) return null;
         var b = await Db.BudgetAllocations.AsNoTracking().VisibleTo(uc.User).Include(x => x.Department).Include(x => x.Category)

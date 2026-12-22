@@ -67,7 +67,10 @@ public sealed class ReportService(UseCase uc)
         var issued = Orders(f).Where(o => o.IssuedAt >= start && o.IssuedAt < end && o.Status != PurchaseOrderStatus.Cancelled);
         var orders = await issued.Select(o => new
         {
-            o.Id, o.SupplierId, o.Status, Version = o.Versions.Where(v => v.VersionNo == o.CurrentVersionNo).Select(v => new { v.Total, v.ExpectedDeliveryDate }).First()
+            o.Id,
+            o.SupplierId,
+            o.Status,
+            Version = o.Versions.Where(v => v.VersionNo == o.CurrentVersionNo).Select(v => new { v.Total, v.ExpectedDeliveryDate }).First()
         }).ToListAsync(ct);
         var receipts = await Db.GoodsReceipts.AsNoTracking().Where(g => g.Status == GoodsReceiptStatus.Posted && issued.Any(o => o.Id == g.PurchaseOrderId))
             .Select(g => new { g.PurchaseOrderId, g.ReceivedDate, Accepted = g.Lines.Sum(l => l.AcceptedQuantity), Rejected = g.Lines.Sum(l => l.RejectedQuantity) }).ToListAsync(ct);
@@ -97,7 +100,12 @@ public sealed class ReportService(UseCase uc)
             .Where(r => r.SubmittedAt >= start && r.SubmittedAt < end && (f.DepartmentId == null || r.DepartmentId == f.DepartmentId))
             .Select(r => new
             {
-                r.Id, r.Reference, r.Title, Department = r.Department!.Name, SubmittedAt = r.Snapshots.Min(s => s.SubmittedAt), r.ApprovedAt,
+                r.Id,
+                r.Reference,
+                r.Title,
+                Department = r.Department!.Name,
+                SubmittedAt = r.Snapshots.Min(s => s.SubmittedAt),
+                r.ApprovedAt,
                 Order = Db.PurchaseOrders.Where(o => o.RequisitionId == r.Id && o.Status != PurchaseOrderStatus.Cancelled).Select(o => new
                 {
                     // The first issue date, so a later amendment does not stretch the sourcing time.
@@ -119,7 +127,14 @@ public sealed class ReportService(UseCase uc)
         var today = uc.Today;
         var rows = await Orders(f).Where(o => o.OutstandingCommitment > 0).Select(o => new
         {
-            o.Id, o.Reference, o.Title, Supplier = o.Supplier!.Name, Department = o.Department!.Name, o.Status, o.PaidAmount, o.OutstandingCommitment,
+            o.Id,
+            o.Reference,
+            o.Title,
+            Supplier = o.Supplier!.Name,
+            Department = o.Department!.Name,
+            o.Status,
+            o.PaidAmount,
+            o.OutstandingCommitment,
             Version = o.Versions.Where(v => v.VersionNo == o.CurrentVersionNo).Select(v => new { v.Total, v.ExpectedDeliveryDate }).First()
         }).OrderByDescending(o => o.OutstandingCommitment).ToListAsync(ct);
         return [.. rows.Select(o => new CommitmentRow(o.Id, o.Reference, o.Title, o.Supplier, o.Department, o.Status.ToString(), o.Version.Total, o.PaidAmount,

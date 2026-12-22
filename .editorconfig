@@ -11,3 +11,7 @@ indent_size = 2
 [*.cs]
 indent_size = 4
 csharp_style_namespace_declarations = file_scoped:error
+
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none

@@ -90,38 +90,38 @@ public sealed class AttachmentService(UseCase uc, IFileStore files)
         switch (type)
         {
             case AttachmentOwner.Requisition when user.Can(Permissions.RequisitionsView):
-            {
-                var r = await Db.Requisitions.VisibleTo(user).Where(x => x.Id == id).Select(x => new { x.RequesterId, x.Status }).FirstOrDefaultAsync(ct);
-                return (r is not null, r?.RequesterId == user.UserId && r.Status is (RequisitionStatus.Draft or RequisitionStatus.RevisionRequired));
-            }
+                {
+                    var r = await Db.Requisitions.VisibleTo(user).Where(x => x.Id == id).Select(x => new { x.RequesterId, x.Status }).FirstOrDefaultAsync(ct);
+                    return (r is not null, r?.RequesterId == user.UserId && r.Status is (RequisitionStatus.Draft or RequisitionStatus.RevisionRequired));
+                }
             case AttachmentOwner.Rfq:
-            {
-                if (user.SupplierId is { } supplierId)
-                    return (await Db.Rfqs.AnyAsync(r => r.Id == id && r.PublishedAt != null && r.Invitations.Any(i => i.SupplierId == supplierId), ct), false);
-                if (!user.Can(Permissions.RfqsView)) return (false, false);
-                var status = await Db.Rfqs.VisibleTo(user).Where(r => r.Id == id).Select(r => (RfqStatus?)r.Status).FirstOrDefaultAsync(ct);
-                return (status is not null, status == RfqStatus.Draft && user.Can(Permissions.RfqsManage));
-            }
+                {
+                    if (user.SupplierId is { } supplierId)
+                        return (await Db.Rfqs.AnyAsync(r => r.Id == id && r.PublishedAt != null && r.Invitations.Any(i => i.SupplierId == supplierId), ct), false);
+                    if (!user.Can(Permissions.RfqsView)) return (false, false);
+                    var status = await Db.Rfqs.VisibleTo(user).Where(r => r.Id == id).Select(r => (RfqStatus?)r.Status).FirstOrDefaultAsync(ct);
+                    return (status is not null, status == RfqStatus.Draft && user.Can(Permissions.RfqsManage));
+                }
             case AttachmentOwner.Quotation:
-            {
-                var q = await Db.Quotations.Where(x => x.Id == id).Select(x => new { x.SupplierId, x.RfqId, x.Rfq!.Status, x.Rfq.Deadline }).FirstOrDefaultAsync(ct);
-                if (q is null) return (false, false);
-                if (user.SupplierId is { } supplierId)
-                    return (q.SupplierId == supplierId, q.SupplierId == supplierId && q.Status == RfqStatus.Open && q.Deadline >= uc.Now);
-                var visible = user.Can(Permissions.RfqsView) && q.Status is not (RfqStatus.Draft or RfqStatus.Open)
-                    && await Db.Rfqs.VisibleTo(user).AnyAsync(r => r.Id == q.RfqId, ct);
-                return (visible, false);
-            }
+                {
+                    var q = await Db.Quotations.Where(x => x.Id == id).Select(x => new { x.SupplierId, x.RfqId, x.Rfq!.Status, x.Rfq.Deadline }).FirstOrDefaultAsync(ct);
+                    if (q is null) return (false, false);
+                    if (user.SupplierId is { } supplierId)
+                        return (q.SupplierId == supplierId, q.SupplierId == supplierId && q.Status == RfqStatus.Open && q.Deadline >= uc.Now);
+                    var visible = user.Can(Permissions.RfqsView) && q.Status is not (RfqStatus.Draft or RfqStatus.Open)
+                        && await Db.Rfqs.VisibleTo(user).AnyAsync(r => r.Id == q.RfqId, ct);
+                    return (visible, false);
+                }
             case AttachmentOwner.GoodsReceipt when user.Can(Permissions.ReceiptsView) || user.SupplierId is not null:
-            {
-                var status = await Db.GoodsReceipts.VisibleTo(user).Where(g => g.Id == id).Select(g => (GoodsReceiptStatus?)g.Status).FirstOrDefaultAsync(ct);
-                return (status is not null, status == GoodsReceiptStatus.Draft && user.Can(Permissions.ReceiptsManage));
-            }
+                {
+                    var status = await Db.GoodsReceipts.VisibleTo(user).Where(g => g.Id == id).Select(g => (GoodsReceiptStatus?)g.Status).FirstOrDefaultAsync(ct);
+                    return (status is not null, status == GoodsReceiptStatus.Draft && user.Can(Permissions.ReceiptsManage));
+                }
             case AttachmentOwner.Invoice when user.Can(Permissions.InvoicesView):
-            {
-                var status = await Db.Invoices.VisibleTo(user).Where(i => i.Id == id).Select(i => (InvoiceStatus?)i.Status).FirstOrDefaultAsync(ct);
-                return (status is not null, status is (InvoiceStatus.Draft or InvoiceStatus.CorrectionRequired) && user.Can(Permissions.InvoicesSubmit));
-            }
+                {
+                    var status = await Db.Invoices.VisibleTo(user).Where(i => i.Id == id).Select(i => (InvoiceStatus?)i.Status).FirstOrDefaultAsync(ct);
+                    return (status is not null, status is (InvoiceStatus.Draft or InvoiceStatus.CorrectionRequired) && user.Can(Permissions.InvoicesSubmit));
+                }
             default:
                 return (false, false);
         }

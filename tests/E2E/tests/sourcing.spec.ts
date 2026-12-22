@@ -1,4 +1,4 @@
-import { acknowledgedOrder, decide, expect, status, test, toast, unique } from '../support/app'
+import { acknowledgedOrder, decide, expect, raiseRequest, status, test, toast, unique } from '../support/app'
 
 test('sealed quotes are compared, awarded, ordered, acknowledged and amended', async ({ as }) => {
   test.setTimeout(90_000)
@@ -51,4 +51,28 @@ test('procurement adds a supplier and sees a duplicate code refused', async ({ a
   await expect(dialog.getByText('Another supplier uses this code.')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
+})
+
+test('a draft RFQ keeps what was typed when a colleague saves first', async ({ as }) => {
+  const [employee, manager, finance, mine, colleague] = await Promise.all([as('employee.hr'), as('manager.hr'), as('finance'), as('procurement'), as('procurement')])
+  const title = unique('Desk lamps')
+  const request = await raiseRequest(employee, { title, quantity: 1, price: 60, category: 'Office supplies' })
+  await decide(manager, request.reference, 'Approve')
+  await decide(finance, request.reference, 'Approve')
+  await mine.goto(request.url)
+  await mine.getByRole('button', { name: 'Start RFQ' }).click()
+  await expect(mine).toHaveURL(/\/rfqs\/[0-9a-f-]{36}$/)
+
+  await mine.getByLabel('Terms for suppliers').fill('Deliver before noon.')
+  await mine.getByRole('button', { name: 'Save draft' }).click()
+  await expect(mine.getByRole('button', { name: 'Save draft' })).toBeDisabled()
+  await colleague.goto(mine.url())
+  await colleague.getByLabel('Terms for suppliers').fill('Deliver after noon.')
+  await colleague.getByRole('button', { name: 'Save draft' }).click()
+  await expect(colleague.getByRole('button', { name: 'Save draft' })).toBeDisabled()
+
+  await mine.getByLabel('Terms for suppliers').fill('Deliver on Friday.')
+  await mine.getByRole('button', { name: 'Save draft' }).click()
+  await expect(mine.getByRole('main').getByText('This record was changed by someone else. Reload it and try again.')).toBeVisible()
+  await expect(mine.getByLabel('Terms for suppliers')).toHaveValue('Deliver on Friday.')
 })
