@@ -1,0 +1,15 @@
+{
+  "name": "procureflow-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "@types/node": "22.19.1",
+    "typescript": "7.1.2"
+  }
+}

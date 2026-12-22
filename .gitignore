@@ -17,3 +17,4 @@ tests/E2E/playwright-report/
 tests/E2E/.auth/
 .claude/
 *.log
+tests/E2E/.auth/
