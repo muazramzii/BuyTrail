@@ -37,6 +37,17 @@ test('the menu and pages follow the role', async ({ as }) => {
   await expect(page.getByText('There is no page at this address')).toBeVisible()
 })
 
+test('pages open in browsers where scrolling returns a promise', async ({ as }) => {
+  const page = await as('employee')
+  await page.addInitScript(() => {
+    const scroll = window.scrollTo.bind(window) as (...position: unknown[]) => void
+    window.scrollTo = ((...position: unknown[]) => Promise.resolve(scroll(...position))) as unknown as typeof window.scrollTo
+  })
+  await page.goto('/')
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Requests' }).click()
+  await expect(page.getByRole('heading', { name: 'Purchase requests' })).toBeVisible()
+})
+
 test('an expired access token is renewed without interrupting the user', async ({ as }) => {
   const page = await as('employee')
   await page.goto('/')

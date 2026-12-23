@@ -176,7 +176,10 @@ export function Shell() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('pf-sidebar') === 'collapsed')
   const [drawer, setDrawer] = useState(false)
   useRealtime(user?.id)
-  useEffect(() => window.scrollTo(0, 0), [location.pathname])
+  // Newer browsers return a promise from scrollTo, and React would run whatever an effect returns as its clean-up.
+  useEffect(() => {
+    void window.scrollTo(0, 0)
+  }, [location.pathname])
   const toggle = () => {
     localStorage.setItem('pf-sidebar', collapsed ? 'open' : 'collapsed')
     setCollapsed(!collapsed)

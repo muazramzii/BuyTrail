@@ -13,7 +13,8 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure', locale: 'en-GB', timezoneId: 'Asia/Kuala_Lumpur', actionTimeout: 10_000 },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Set E2E_CHANNEL=chrome to run against the installed Chrome, which is often newer than the bundled Chromium.
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], channel: process.env.E2E_CHANNEL } }],
   webServer: {
     command: `${process.env.DOTNET ?? 'dotnet'} run --project ../../src/ProcureFlow.Api --no-launch-profile ${process.env.CI ? '--no-build -c Release' : ''}`,
     url: `http://localhost:${port}/health`,
