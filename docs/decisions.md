@@ -34,4 +34,5 @@ Choices made where the specification left room.
 - Live messages do not pop up while a form or dialog is open. The bell still counts them.
 - If two people edit the same record, the second save is refused and that person's input stays on screen.
 - The web app has a light theme only. The specification fixes one palette.
+- The README gives a public demo password to set before the first start. Without it, the API makes one up. Neither applies outside Development.
 - The development web server uses port 5183, because 5173 is Vite's default and often taken.
