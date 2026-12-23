@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BuyTrail.Domain/BuyTrail.Domain.csproj" />
+    <Project Path="src/BuyTrail.Application/BuyTrail.Application.csproj" />
+    <Project Path="src/BuyTrail.Infrastructure/BuyTrail.Infrastructure.csproj" />
+    <Project Path="src/BuyTrail.Api/BuyTrail.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BuyTrail.UnitTests/BuyTrail.UnitTests.csproj" />
+    <Project Path="tests/BuyTrail.IntegrationTests/BuyTrail.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

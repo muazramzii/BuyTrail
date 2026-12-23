@@ -32,7 +32,7 @@ jobs:
           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"
           --health-interval 5s --health-timeout 5s --health-retries 20 --health-start-period 20s
     env:
-      PROCUREFLOW_TEST_SQL: Server=localhost;User Id=sa;Password=Ci-${{ github.run_id }}-Sql;TrustServerCertificate=True
+      BUYTRAIL_TEST_SQL: Server=localhost;User Id=sa;Password=Ci-${{ github.run_id }}-Sql;TrustServerCertificate=True
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -41,27 +41,27 @@ jobs:
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
       - name: Check formatting
-        run: dotnet format --verify-no-changes --no-restore --exclude src/ProcureFlow.Infrastructure/Persistence/Migrations
+        run: dotnet format --verify-no-changes --no-restore --exclude src/BuyTrail.Infrastructure/Persistence/Migrations
       - name: Check that migrations match the model
         run: |
           dotnet tool restore
-          dotnet ef migrations has-pending-model-changes --project src/ProcureFlow.Infrastructure --startup-project src/ProcureFlow.Infrastructure --configuration Release --no-build
-      - run: dotnet test tests/ProcureFlow.UnitTests --no-build -c Release
-      - run: dotnet test tests/ProcureFlow.IntegrationTests --no-build -c Release
+          dotnet ef migrations has-pending-model-changes --project src/BuyTrail.Infrastructure --startup-project src/BuyTrail.Infrastructure --configuration Release --no-build
+      - run: dotnet test tests/BuyTrail.UnitTests --no-build -c Release
+      - run: dotnet test tests/BuyTrail.IntegrationTests --no-build -c Release
 
   web:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: src/ProcureFlow.Web
+        working-directory: src/BuyTrail.Web
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: src/ProcureFlow.Web/package-lock.json
+          cache-dependency-path: src/BuyTrail.Web/package-lock.json
       - run: npm ci
       - run: npm test
       - run: npm run build
@@ -74,7 +74,7 @@ jobs:
     services:
       sql: *sql
     env:
-      E2E_CONNECTION: Server=localhost;Database=ProcureFlow_E2E;User Id=sa;Password=Ci-${{ github.run_id }}-Sql;TrustServerCertificate=True
+      E2E_CONNECTION: Server=localhost;Database=BuyTrail_E2E;User Id=sa;Password=Ci-${{ github.run_id }}-Sql;TrustServerCertificate=True
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -85,11 +85,11 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: |
-            src/ProcureFlow.Web/package-lock.json
+            src/BuyTrail.Web/package-lock.json
             tests/E2E/package-lock.json
-      - run: dotnet build src/ProcureFlow.Api -c Release
+      - run: dotnet build src/BuyTrail.Api -c Release
       - run: npm ci && npm run build
-        working-directory: src/ProcureFlow.Web
+        working-directory: src/BuyTrail.Web
       - run: npm ci && npx playwright install --with-deps chromium && npx playwright test
         working-directory: tests/E2E
       - uses: actions/upload-artifact@v7
@@ -105,4 +105,4 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - run: docker build --tag procureflow:ci .
+      - run: docker build --tag buytrail:ci .

@@ -15,7 +15,7 @@ export const test = base.extend<Fixtures>({
     await use(async (account, options) => {
       const context = await browser.newContext(options)
       contexts.push(context)
-      const response = await context.request.post('/api/v1/auth/login', { data: { email: `${account}@procureflow.test`, password } })
+      const response = await context.request.post('/api/v1/auth/login', { data: { email: `${account}@buytrail.test`, password } })
       expect(response.status(), `sign in as ${account}`).toBe(204)
       const page = await context.newPage()
       page.on('pageerror', (error) => problems.push(`${account}: ${error.message}`))

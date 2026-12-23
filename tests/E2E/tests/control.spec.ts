@@ -3,7 +3,7 @@ import { expect, test, toast, unique } from '../support/app'
 
 test('an administrator adds a user, who must choose a new password', async ({ as, browser }) => {
   const admin = await as('admin')
-  const email = `${unique('new').replace(' ', '.')}@procureflow.test`
+  const email = `${unique('new').replace(' ', '.')}@buytrail.test`
   await admin.goto('/admin/users')
   await admin.getByRole('button', { name: 'Add user' }).click()
   const form = admin.getByRole('dialog')

@@ -1,5 +1,5 @@
 # A local demo stack. It runs in Development mode with demo accounts, so its ports stay on this computer.
-name: procureflow
+name: buytrail
 
 services:
   db:
@@ -22,13 +22,13 @@ services:
 
   app:
     build: .
-    image: procureflow:local
+    image: buytrail:local
     depends_on:
       db:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__ProcureFlow: "Server=db;Database=ProcureFlow;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True"
+      ConnectionStrings__BuyTrail: "Server=db;Database=BuyTrail;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True"
       AllowedOrigins__0: http://localhost:${APP_PORT:-8080}
       Seed__DemoPassword: ${DEMO_PASSWORD:?Set DEMO_PASSWORD in .env}
     ports:
