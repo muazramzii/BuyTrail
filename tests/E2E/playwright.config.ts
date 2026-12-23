@@ -16,7 +16,8 @@ export default defineConfig({
   // Set E2E_CHANNEL=chrome to run against the installed Chrome, which is often newer than the bundled Chromium.
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], channel: process.env.E2E_CHANNEL } }],
   webServer: {
-    command: `${process.env.DOTNET ?? 'dotnet'} run --project ../../src/ProcureFlow.Api --no-launch-profile ${process.env.CI ? '--no-build -c Release' : ''}`,
+    // Release, because an API started for development keeps its Debug files locked.
+    command: `${process.env.DOTNET ?? 'dotnet'} run --project ../../src/ProcureFlow.Api --no-launch-profile -c Release ${process.env.CI ? '--no-build' : ''}`,
     url: `http://localhost:${port}/health`,
     timeout: 180_000,
     reuseExistingServer: !process.env.CI,

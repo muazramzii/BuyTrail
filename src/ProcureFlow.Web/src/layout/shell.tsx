@@ -7,6 +7,7 @@ import { api } from '@/api/client'
 import { useCommand, useGet } from '@/api/hooks'
 import type { NotificationPage, PagedResultOfApprovalListItem } from '@/api/types'
 import { useAuth } from '@/auth/auth'
+import { PageBoundary } from '@/components/boundary'
 import { Button } from '@/components/button'
 import { Popover } from '@/components/popover'
 import { Empty, Loading, QueryView } from '@/components/states'
@@ -218,7 +219,7 @@ export function Shell() {
           <div className="ml-auto flex items-center gap-1"><Notifications /><Account /></div>
         </header>
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 outline-none md:px-6 md:py-6">
-          <Suspense fallback={<Loading what="page" />}><Outlet /></Suspense>
+          <PageBoundary path={location.pathname}><Suspense fallback={<Loading what="page" />}><Outlet /></Suspense></PageBoundary>
         </main>
       </div>
     </div>

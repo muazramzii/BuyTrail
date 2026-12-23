@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { ApiError } from '@/api/client'
 import { App } from '@/app'
 import { AuthProvider } from '@/auth/auth'
+import { AppBoundary } from '@/components/boundary'
 import { ToastProvider } from '@/components/toast'
 import './index.css'
 
@@ -22,11 +23,13 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={client}>
       {/* Filters live in the address. With transitions, their inputs would snap back until the next render. */}
       <BrowserRouter useTransitions={false}>
-        <ToastProvider>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
-        </ToastProvider>
+        <AppBoundary>
+          <ToastProvider>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </ToastProvider>
+        </AppBoundary>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

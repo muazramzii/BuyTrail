@@ -1,8 +1,8 @@
-import { Component, lazy, type ComponentType, type ReactNode } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { lazy, type ComponentType, type ReactNode } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { Allow, RequireSignIn } from '@/auth/auth'
 import { ButtonLink } from '@/components/button'
-import { Empty, Failure } from '@/components/states'
+import { Empty } from '@/components/states'
 import { LoginPage } from '@/features/account/login'
 import { Shell } from '@/layout/shell'
 
@@ -47,31 +47,18 @@ const FiscalYears = page(master, 'FiscalYearsPage')
 const Thresholds = page(master, 'ThresholdsPage')
 const AdminBudgets = page(master, 'BudgetsPage')
 
-/** A broken page must not take the navigation down with it. */
-class PageBoundary extends Component<{ path: string; children: ReactNode }, { error: unknown }> {
-  state = { error: null as unknown }
-  static getDerivedStateFromError = (error: unknown) => ({ error })
-  componentDidUpdate(previous: { path: string }) {
-    if (previous.path !== this.props.path && this.state.error) this.setState({ error: null })
-  }
-  render() {
-    return this.state.error ? <Failure error={this.state.error} what="page" retry={() => window.location.reload()} /> : this.props.children
-  }
-}
-
 const NotFound = () => (
   <Empty title="There is no page at this address" action={<ButtonLink to="/">Back to the dashboard</ButtonLink>}>Check the address, or open the page from the menu.</Empty>
 )
 
 export function App() {
-  const { pathname } = useLocation()
-  const allow = (permission: string, element: ReactNode) => <Allow permission={permission}><PageBoundary path={pathname}>{element}</PageBoundary></Allow>
+  const allow = (permission: string, element: ReactNode) => <Allow permission={permission}>{element}</Allow>
 
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireSignIn><Shell /></RequireSignIn>}>
-        <Route index element={<PageBoundary path={pathname}><Dashboard /></PageBoundary>} />
+        <Route index element={<Dashboard />} />
         <Route path="change-password" element={<ChangePassword />} />
         <Route path="notifications" element={<Notifications />} />
 
